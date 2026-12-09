@@ -1,8 +1,32 @@
-# gno-daily-game
-Daily on-chain word puzzle realm for Gno.land (Gnome Tavern hackathon)
+# Gno Daily Tavern Word
 
-## Live deployment (Gno Onyx testnet, chain onyx-1)
+A daily 5-letter word puzzle that lives fully on-chain on [Gno.land](https://gno.land). Guess, get Wordle-style feedback, build a streak, climb the leaderboard. Built for the Gnome Tavern hackathon.
 
-Realm: `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/wordle`
+**Live (Onyx testnet, chain `onyx-1`):** `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/wordle`
 
-Test: `gno test ./wordle`.
+## How it works
+- `wordle/score.gno`: pure scoring function (G green, Y yellow, . absent), handles repeated letters correctly.
+- `wordle/wordle.gno`: the realm. Day index comes from block time. `Guess(word)` stores your attempts, `Render(path)` serves a gnoweb page (leaderboard, per-player board with emoji tiles).
+- Rules: 6 attempts per day, one solve per day, streak continues when you win on consecutive days.
+- All code is original. The Gno repo's examples were read for API patterns only (its licence is AGPL-style).
+
+## Play from the CLI
+```
+gnokey maketx call -pkgpath gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/wordle \
+  -func Guess -args crane -gas-fee 1000000ugnot -gas-wanted 5000000 -broadcast \
+  -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <your-key>
+```
+Free testnet GNOT: https://faucet.gno.land
+
+## Develop and test
+```
+go install github.com/gnolang/gno/gnovm/cmd/gno@latest
+gno test -v ./wordle
+```
+
+## Known limits (honest)
+- The word list is in the source, so the answer is readable on chain. A commit-reveal admin flow is the planned fix (issue tracker).
+- Testnet only.
+
+## Licence
+Apache-2.0.
