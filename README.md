@@ -36,3 +36,13 @@ The answer is not in the source or in state while a day is open. The keeper comm
 
 Live on Onyx testnet: `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/sealed2` (day 20797 committed, one guess placed; reveal after 05:30 IST on Dec 11).
 Source: `sealed/`. Tests: `cd sealed && gno test .`
+
+## Gno Tavern (`tavern/`): the full game
+Live: `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern` (Onyx testnet).
+- **Sealed daily word**: `CommitBatch` seals many days ahead; `Guess` stores guesses; **anyone** can `Reveal(day, word, salt)` after the day, the realm checks the hash. Scoring, streaks and stats update at reveal.
+- **Dice Duels**: both players commit `sha256(secret)`, reveal, and the dice come from `sha256(secretA:secretB:id)`. No one can steer the roll. `ClaimTimeout` stops stalling.
+- **Seasons**: 7-day seasons. Word solve 6..1 points by guesses, duel win 3, draw 1. Standings per season and a previous-season list.
+- **Pages** via `Render`: home, `:season`, `:stats` (solve histogram, longest streak, totals), `:duels`, `:<address>` profile.
+- **Keeper automation** (`keeper/keeper.py`): derives each day's word and salt from one secret (HMAC), commits a week or more ahead in one tx, and reveals finished days. No daily human step; it is a cron job.
+- **Tests**: `cd tavern && gno test .` (points, seasons, hashes, dice fairness, duel resolution, standings, streaks, render pages).
+- Verified live: 14 days committed, a guess placed, one full duel (rolls 5-1) resolved on chain.
