@@ -50,6 +50,105 @@ def md(text):
     return re.sub(r"(<li>.*?</li>\n?)+", lambda m: "<ul>" + m.group(0) + "</ul>", body, flags=re.S)
 
 
+
+
+PLAY_HTML = """
+<section id=play class=on>
+<div class=grid>
+  <div class=card style="grid-column:1/-1">
+    <div class=k>play today's word</div>
+    <div id=wallet class=sub style="margin:.4rem 0 .8rem">Checking for the Adena wallet...</div>
+    <div id=playbox style="display:none">
+      <input id=guess maxlength=5 placeholder="crane" autocomplete=off spellcheck=false
+             style="background:#0f131b;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.6rem .8rem;font:inherit;text-transform:lowercase;width:9rem">
+      <button id=send style="background:#2c5a99;border:0;color:#fff;border-radius:10px;padding:.62rem 1.1rem;font:inherit;cursor:pointer">Send guess</button>
+      <span id=msg class=sub style="margin-left:.6rem"></span>
+    </div>
+    <div id=noadena style="display:none">
+      <p style="color:var(--fg)">This page can send a guess only through the <b>Adena</b> wallet extension, and it is not installed in this browser.
+      Two ways to play today's word:</p>
+      <p>1. Open the realm in gnoweb: <a id=gnoweb href="#">realm on gnoweb</a></p>
+      <p>2. Or run this from a machine with <code>gnokey</code>:</p>
+      <pre id=cmd style="background:#0f131b;border:1px solid var(--line);border-radius:10px;padding:.8rem;overflow:auto;font-size:.8rem;white-space:pre-wrap">__CMD__</pre>
+      <button id=copy style="background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.5rem .9rem;font:inherit;cursor:pointer">Copy command</button>
+      <span id=copyok class=sub style="margin-left:.6rem"></span>
+    </div>
+    <div id=result style="margin-top:.8rem"></div>
+  </div>
+</div>
+</section>
+"""
+
+PLAY_JS = """
+const REALM = "%(realm)s", RPC = "%(rpc)s", CHAIN = "%(chain)s";
+const $ = id => document.getElementById(id);
+function short(a){ return a && a.length > 16 ? a.slice(0,10)+'...'+a.slice(-4) : a; }
+async function connect(){
+  try {
+    await window.adena.AddEstablish("Gno Tavern", [CHAIN]);
+    const acc = await window.adena.GetAccount();
+    const addr = acc && acc.data && acc.data.address;
+    if (!addr) throw new Error((acc && acc.message) || "no address returned");
+    $('wallet').innerHTML = "Connected: <b>" + short(addr) + "</b> on " + ((acc.data && acc.data.chainId) || CHAIN);
+    $('playbox').style.display = "block"; $('playbox').dataset.addr = addr;
+  } catch (e) { $('wallet').textContent = "Could not connect: " + ((e && e.message) || e); }
+}
+async function send(){
+  const word = ($('guess').value || "").trim().toLowerCase();
+  if (!/^[a-z]{5}$/.test(word)) { $('msg').textContent = "Five letters a to z."; return; }
+  const addr = $('playbox').dataset.addr;
+  $('msg').textContent = "Waiting for the wallet...";
+  try {
+    const r = await window.adena.DoContract({
+      messages: [{ type: "/vm.m_call", value: { caller: addr, send: "", pkg_path: REALM, func: "Guess", args: [word] } }],
+      networkInfo: { chainId: CHAIN, rpcUrl: RPC }
+    });
+    if (r && r.status === "success") {
+      const h = (r.data && (r.data.hash || (r.data.result && r.data.result.hash))) || "";
+      $('msg').textContent = "";
+      $('result').innerHTML = '<div class=card><div class=k>guess sent</div><p><b>' + word + '</b> is on chain for day ' +
+        (window.__day || "") + '.</p><p class=hash style="font-size:.8rem">tx ' + h + '</p>' +
+        '<p class=sub>Word results are scored when the day is revealed, so a streak moves then. The realm deliberately shows no score before the reveal.</p></div>';
+      refresh();
+    } else { $('msg').textContent = "Wallet said: " + ((r && r.message) || "unknown error"); }
+  } catch (e) { $('msg').textContent = "Failed: " + ((e && e.message) || e); }
+}
+async function refresh(){
+  try {
+    const res = await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qrender", data: btoa(REALM + ":") } }) });
+    const j = await res.json();
+    const b64 = j.result && j.result.response && j.result.response.ResponseBase && j.result.response.ResponseBase.Data;
+    if (!b64) return;
+    const txt = atob(b64);
+    const m = txt.match(/day (\\d+), season (\\d+)/), h = txt.match(/sealed: `([0-9a-f]{64})`/);
+    if (m) { window.__day = m[1];
+      document.querySelectorAll('.k').forEach(k => {
+        const t = k.textContent.trim();
+        if (t === 'today') k.nextElementSibling.textContent = 'day ' + m[1];
+        if (t === 'season') k.nextElementSibling.textContent = m[2];
+      });
+    }
+    if (h) document.querySelectorAll('.k').forEach(k => { if (k.textContent.trim() === 'the hash on chain') k.nextElementSibling.textContent = h[1]; });
+    const pill = document.querySelector('header .pill');
+    if (pill) pill.textContent = 'live realm Onyx testnet, read ' + new Date().toISOString().slice(11,16) + ' UTC';
+  } catch (e) { /* offline is fine, the snapshot stands */ }
+}
+window.addEventListener('load', () => {
+  $('cmd').textContent = __CMD_JSON__;
+  $('gnoweb').href = __GNOWEB__;
+  if (window.adena) { $('wallet').textContent = 'Adena found (v' + (window.adena.version || '?') + '). Connecting...'; connect(); }
+  else { $('wallet').style.display = 'none'; $('noadena').style.display = 'block'; }
+  $('send').onclick = send;
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('cmd').textContent); $('copyok').textContent = 'Copied.'; }
+    catch (e) { $('copyok').textContent = 'Select the text above and copy.'; }
+  };
+  refresh();
+});
+"""
+
+
 CSS = """
 :root{--bg:#0b0d12;--card:#141821;--line:#232a37;--fg:#e8ebf2;--dim:#93a0b4;--acc:#7cb0ff;--ok:#46c46b;--gold:#f2c14e}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#16223a 0%,var(--bg) 55%);color:var(--fg);font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
@@ -84,9 +183,10 @@ HTML = """<!doctype html><html lang=en><meta charset=utf-8><title>Gno Tavern</ti
 <div style="margin-top:.8rem"><span class=pill>live realm <b>Onyx testnet</b></span><span class=pill>snapshot __WHEN__</span><span class=pill>chain __CHAIN__</span></div>
 </header>
 <nav>__NAV__</nav>
-<main>__BODY__</main>
-<footer>Read from the realm <span class=hash>__REALM__</span> over the public RPC. This page is a static snapshot: re-run
-<code>python3 web/build.py</code> to refresh it. Source: <a href="https://github.com/omnistuglobal/gno-daily-game">github.com/omnistuglobal/gno-daily-game</a> (Apache-2.0).</footer>
+<main>__PLAY__<div id=tabs>__BODY__</div></main>
+<footer>Read from the realm <span class=hash>__REALM__</span> over the public RPC. The page refreshes itself from the chain when
+it loads; the baked snapshot is the fallback when the RPC is unreachable. Re-run <code>python3 web/build.py</code> to refresh the
+baked copy. Source: <a href="https://github.com/omnistuglobal/gno-daily-game">github.com/omnistuglobal/gno-daily-game</a> (Apache-2.0).</footer>
 <script>
 const b=document.querySelectorAll('nav button'),s=document.querySelectorAll('section');
 function open(t){b.forEach(y=>y.classList.toggle('on',y.dataset.t===t));s.forEach(y=>y.classList.toggle('on',y.id===t));}
@@ -145,7 +245,15 @@ def main():
             text = text[cut:] if cut >= 0 else text
         inner += md(text) + extra
         body += f'<section id="{k}"{" class=on" if i == 0 else ""}>{inner}</section>'
-    out = (HTML.replace("__CSS__", CSS).replace("__NAV__", nav).replace("__BODY__", body)
+    cmd = (f"gnokey maketx call -pkgpath {REALM} -func Guess -args crane "
+           f"-gas-fee 1000000ugnot -gas-wanted 10000000 -broadcast -chainid onyx-1 "
+           f"-remote {RPC} -home ~/gnokeys/home -insecure-password-stdin <your-key>")
+    gnoweb = "https://gnoweb.onyx.testnets.gno.land/r/" + REALM.split("/r/")[-1]
+    play = PLAY_HTML.replace("__CMD__", html.escape(cmd))
+    js = (PLAY_JS.replace("%(realm)s", REALM).replace("%(rpc)s", RPC).replace("%(chain)s", "onyx-1")
+          .replace("__CMD_JSON__", json.dumps(cmd)).replace("__GNOWEB__", json.dumps(gnoweb)))
+    out = (HTML.replace("__CSS__", CSS).replace("__NAV__", nav).replace("__PLAY__", play).replace("__BODY__", body)
+           .replace("</script></html>", "</script><script>" + js + "</script></html>")
            .replace("__WHEN__", datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"))
            .replace("__CHAIN__", "onyx-1").replace("__REALM__", REALM))
     out_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "index.html")

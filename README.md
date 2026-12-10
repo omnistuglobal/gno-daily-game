@@ -51,6 +51,15 @@ Live: `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern` (Onyx testnet
 
 `python3 web/build.py` queries the live realm over the public RPC and writes a single self-contained `docs/index.html`:
 today's sealed hash and day, the season ladder, the stats page with a solve histogram, and the duels list. No dependencies,
-no framework, no build step. It is a snapshot, and the page says so with its fetch time; re-run the script to refresh it.
+no framework, no build step. The baked numbers are a snapshot stamped with its fetch time; the page also re-reads the realm
+over the public RPC when it loads, so the day, season and sealed hash are current when the chain answers.
+
+**You can play from the page.** With the [Adena](https://adena.app) wallet extension installed, the page connects to it and
+sends `Guess(word)` to the realm as a `/vm.m_call` transaction, signed in the wallet. Without Adena, the page says so plainly
+and gives two ways to play the same word: a deep link to the realm in gnoweb, and the exact `gnokey maketx call` command with
+a copy button. The wallet path and the command path both end in the same on-chain `Guess` call; a guess placed with the
+command is visible on the page on its next load. That is how the path was verified here: no Adena extension was available in
+the test browser, so the proof is a real transaction
+(`IoUCl5oDgMM1wDp7quDH8BPYZ0GzqJPlNFIpVxInVgc=`, height 1748084) rather than a click in the page.
 
 GitHub Pages serves it from `main` and the `/docs` folder. It reads the Onyx testnet realm, not mainnet.

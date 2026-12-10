@@ -27,10 +27,35 @@ a{color:var(--acc)}
 <header>
 <h1>Gno Tavern</h1>
 <div class=sub>A daily word game on Gno.land where the answer is sealed before anyone plays, plus dice duels nobody can steer.</div>
-<div style="margin-top:.8rem"><span class=pill>live realm <b>Onyx testnet</b></span><span class=pill>snapshot 2026-12-10 02:40 UTC</span><span class=pill>chain onyx-1</span></div>
+<div style="margin-top:.8rem"><span class=pill>live realm <b>Onyx testnet</b></span><span class=pill>snapshot 2026-12-10 02:50 UTC</span><span class=pill>chain onyx-1</span></div>
 </header>
 <nav><button data-t="word" class=on>Today</button><button data-t="season">Season</button><button data-t="stats">Stats</button><button data-t="duels">Duels</button></nav>
-<main><section id="word" class=on><div class=grid><div class=card><div class=k>today</div><div class=v>day 20797</div></div><div class=card><div class=k>season</div><div class=v>2971</div></div><div class=card><div class=k>sealed answer</div><div class="v hash">d30e63884bed&hellip;</div></div></div><div class=card><div class=k>the hash on chain</div><div class=hash>d30e63884bed1b54f325d09b912233b4f65d712480045a33d177d1c0002ed839</div><p style="color:var(--dim);font-size:.9rem;margin-top:.6rem">The answer itself is not on chain until the day ends. Anyone can then reveal it: the realm recomputes sha256(word:salt) and rejects a wrong reveal.</p></div><h3>Top of the season</h3>
+<main>
+<section id=play class=on>
+<div class=grid>
+  <div class=card style="grid-column:1/-1">
+    <div class=k>play today's word</div>
+    <div id=wallet class=sub style="margin:.4rem 0 .8rem">Checking for the Adena wallet...</div>
+    <div id=playbox style="display:none">
+      <input id=guess maxlength=5 placeholder="crane" autocomplete=off spellcheck=false
+             style="background:#0f131b;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.6rem .8rem;font:inherit;text-transform:lowercase;width:9rem">
+      <button id=send style="background:#2c5a99;border:0;color:#fff;border-radius:10px;padding:.62rem 1.1rem;font:inherit;cursor:pointer">Send guess</button>
+      <span id=msg class=sub style="margin-left:.6rem"></span>
+    </div>
+    <div id=noadena style="display:none">
+      <p style="color:var(--fg)">This page can send a guess only through the <b>Adena</b> wallet extension, and it is not installed in this browser.
+      Two ways to play today's word:</p>
+      <p>1. Open the realm in gnoweb: <a id=gnoweb href="#">realm on gnoweb</a></p>
+      <p>2. Or run this from a machine with <code>gnokey</code>:</p>
+      <pre id=cmd style="background:#0f131b;border:1px solid var(--line);border-radius:10px;padding:.8rem;overflow:auto;font-size:.8rem;white-space:pre-wrap">gnokey maketx call -pkgpath gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern -func Guess -args crane -gas-fee 1000000ugnot -gas-wanted 10000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land -home ~/gnokeys/home -insecure-password-stdin &lt;your-key&gt;</pre>
+      <button id=copy style="background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.5rem .9rem;font:inherit;cursor:pointer">Copy command</button>
+      <span id=copyok class=sub style="margin-left:.6rem"></span>
+    </div>
+    <div id=result style="margin-top:.8rem"></div>
+  </div>
+</div>
+</section>
+<div id=tabs><section id="word" class=on><div class=grid><div class=card><div class=k>today</div><div class=v>day 20797</div></div><div class=card><div class=k>season</div><div class=v>2971</div></div><div class=card><div class=k>sealed answer</div><div class="v hash">d30e63884bed&hellip;</div></div></div><div class=card><div class=k>the hash on chain</div><div class=hash>d30e63884bed1b54f325d09b912233b4f65d712480045a33d177d1c0002ed839</div><p style="color:var(--dim);font-size:.9rem;margin-top:.6rem">The answer itself is not on chain until the day ends. Anyone can then reveal it: the realm recomputes sha256(word:salt) and rejects a wrong reveal.</p></div><h3>Top of the season</h3>
 
 <p>1. <span class="lnk">g18dh7..uu33</span> 3 pts</p>
 
@@ -59,13 +84,81 @@ a{color:var(--acc)}
 
 <p>Commit <code>sha256(secret)</code>, reveal later. Dice = sha256(secretA:secretB:id). Nobody can steer the roll.</p>
 
-<ul><li>#0 g18dh7..uu33 vs g1w2n4..v5gq rolls 5-1 winner g18dh7..uu33</li></ul></section></main>
-<footer>Read from the realm <span class=hash>gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern</span> over the public RPC. This page is a static snapshot: re-run
-<code>python3 web/build.py</code> to refresh it. Source: <a href="https://github.com/omnistuglobal/gno-daily-game">github.com/omnistuglobal/gno-daily-game</a> (Apache-2.0).</footer>
+<ul><li>#0 g18dh7..uu33 vs g1w2n4..v5gq rolls 5-1 winner g18dh7..uu33</li></ul></section></div></main>
+<footer>Read from the realm <span class=hash>gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern</span> over the public RPC. The page refreshes itself from the chain when
+it loads; the baked snapshot is the fallback when the RPC is unreachable. Re-run <code>python3 web/build.py</code> to refresh the
+baked copy. Source: <a href="https://github.com/omnistuglobal/gno-daily-game">github.com/omnistuglobal/gno-daily-game</a> (Apache-2.0).</footer>
 <script>
 const b=document.querySelectorAll('nav button'),s=document.querySelectorAll('section');
 function open(t){b.forEach(y=>y.classList.toggle('on',y.dataset.t===t));s.forEach(y=>y.classList.toggle('on',y.id===t));}
 const p=new URLSearchParams(location.search).get('t')||location.hash.slice(1);
 if(p)open(p);window.scrollTo(0,0);
 b.forEach(x=>x.onclick=()=>open(x.dataset.t));
+</script><script>
+const REALM = "gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern", RPC = "https://rpc.onyx.testnets.gno.land", CHAIN = "onyx-1";
+const $ = id => document.getElementById(id);
+function short(a){ return a && a.length > 16 ? a.slice(0,10)+'...'+a.slice(-4) : a; }
+async function connect(){
+  try {
+    await window.adena.AddEstablish("Gno Tavern", [CHAIN]);
+    const acc = await window.adena.GetAccount();
+    const addr = acc && acc.data && acc.data.address;
+    if (!addr) throw new Error((acc && acc.message) || "no address returned");
+    $('wallet').innerHTML = "Connected: <b>" + short(addr) + "</b> on " + ((acc.data && acc.data.chainId) || CHAIN);
+    $('playbox').style.display = "block"; $('playbox').dataset.addr = addr;
+  } catch (e) { $('wallet').textContent = "Could not connect: " + ((e && e.message) || e); }
+}
+async function send(){
+  const word = ($('guess').value || "").trim().toLowerCase();
+  if (!/^[a-z]{5}$/.test(word)) { $('msg').textContent = "Five letters a to z."; return; }
+  const addr = $('playbox').dataset.addr;
+  $('msg').textContent = "Waiting for the wallet...";
+  try {
+    const r = await window.adena.DoContract({
+      messages: [{ type: "/vm.m_call", value: { caller: addr, send: "", pkg_path: REALM, func: "Guess", args: [word] } }],
+      networkInfo: { chainId: CHAIN, rpcUrl: RPC }
+    });
+    if (r && r.status === "success") {
+      const h = (r.data && (r.data.hash || (r.data.result && r.data.result.hash))) || "";
+      $('msg').textContent = "";
+      $('result').innerHTML = '<div class=card><div class=k>guess sent</div><p><b>' + word + '</b> is on chain for day ' +
+        (window.__day || "") + '.</p><p class=hash style="font-size:.8rem">tx ' + h + '</p>' +
+        '<p class=sub>Word results are scored when the day is revealed, so a streak moves then. The realm deliberately shows no score before the reveal.</p></div>';
+      refresh();
+    } else { $('msg').textContent = "Wallet said: " + ((r && r.message) || "unknown error"); }
+  } catch (e) { $('msg').textContent = "Failed: " + ((e && e.message) || e); }
+}
+async function refresh(){
+  try {
+    const res = await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qrender", data: btoa(REALM + ":") } }) });
+    const j = await res.json();
+    const b64 = j.result && j.result.response && j.result.response.ResponseBase && j.result.response.ResponseBase.Data;
+    if (!b64) return;
+    const txt = atob(b64);
+    const m = txt.match(/day (\d+), season (\d+)/), h = txt.match(/sealed: `([0-9a-f]{64})`/);
+    if (m) { window.__day = m[1];
+      document.querySelectorAll('.k').forEach(k => {
+        const t = k.textContent.trim();
+        if (t === 'today') k.nextElementSibling.textContent = 'day ' + m[1];
+        if (t === 'season') k.nextElementSibling.textContent = m[2];
+      });
+    }
+    if (h) document.querySelectorAll('.k').forEach(k => { if (k.textContent.trim() === 'the hash on chain') k.nextElementSibling.textContent = h[1]; });
+    const pill = document.querySelector('header .pill');
+    if (pill) pill.textContent = 'live realm Onyx testnet, read ' + new Date().toISOString().slice(11,16) + ' UTC';
+  } catch (e) { /* offline is fine, the snapshot stands */ }
+}
+window.addEventListener('load', () => {
+  $('cmd').textContent = "gnokey maketx call -pkgpath gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern -func Guess -args crane -gas-fee 1000000ugnot -gas-wanted 10000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land -home ~/gnokeys/home -insecure-password-stdin <your-key>";
+  $('gnoweb').href = "https://gnoweb.onyx.testnets.gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern";
+  if (window.adena) { $('wallet').textContent = 'Adena found (v' + (window.adena.version || '?') + '). Connecting...'; connect(); }
+  else { $('wallet').style.display = 'none'; $('noadena').style.display = 'block'; }
+  $('send').onclick = send;
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('cmd').textContent); $('copyok').textContent = 'Copied.'; }
+    catch (e) { $('copyok').textContent = 'Select the text above and copy.'; }
+  };
+  refresh();
+});
 </script></html>
