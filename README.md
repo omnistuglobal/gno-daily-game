@@ -30,3 +30,9 @@ gno test -v ./wordle
 
 ## Licence
 Apache-2.0.
+
+## Sealed mode (commit-reveal): `sealed2`
+The answer is not in the source or in state while a day is open. The keeper commits `sha256(word:salt)` for a day, players guess, and after the day ends the keeper reveals word and salt. The realm verifies the hash, scores every guess and updates streaks. Nobody can change the answer after committing or read it early.
+
+Live on Onyx testnet: `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/sealed2` (day 20797 committed, one guess placed; reveal after 05:30 IST on Dec 11).
+Source: `sealed/`. Tests: `cd sealed && gno test .`
