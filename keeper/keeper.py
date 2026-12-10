@@ -9,7 +9,7 @@ The secret is KEEPER_MASTER (hex). Per day: word = words[HMAC(master,"w:day") % 
 salt = HMAC(master,"s:day")[:16]. Only sha256(word:salt) goes on chain until the reveal.
 Env: KEEPER_MASTER, GNOKEY_KEY (key name), GNOKEY_HOME, GNOKEY_PASS_FILE, REALM, RPC, CHAIN.
 """
-import hashlib, hmac, os, re, subprocess, sys, time
+import hashlib, hmac, json, os, re, subprocess, sys, time
 
 REALM = os.environ.get("REALM", "gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern")
 RPC = os.environ.get("RPC", "https://rpc.onyx.testnets.gno.land:443")
@@ -61,10 +61,39 @@ def committed_days():
     return {int(m) for m in re.findall(r"day (\d+):", render())}  # revealed answers on home page
 
 
+STATE = os.path.join(os.path.dirname(__file__), "state.json")
+
+
+def load_state():
+    try:
+        return json.load(open(STATE))
+    except Exception:
+        return {"committed_through": 0}
+
+
+def save_state(st):
+    json.dump(st, open(STATE, "w"), indent=1, sort_keys=True)
+
+
+def plan_commit(n, t=None, st=None):
+    """Days that still need sealing: from max(today, committed_through+1) to today+n-1. Returns (start, days)."""
+    t = today() if t is None else t
+    st = load_state() if st is None else st
+    start = max(t, int(st.get("committed_through", 0)) + 1)
+    end = t + n - 1
+    return start, list(range(start, end + 1))
+
+
 def cmd_commit(n):
-    start = today()
-    hashes = ",".join(commit_hash(start + i) for i in range(n))
-    tx("CommitBatch", [start, hashes])
+    st = load_state()
+    start, days = plan_commit(n, st=st)
+    if not days:
+        print("commit: nothing to do, sealed through", st.get("committed_through"))
+        return
+    hashes = ",".join(commit_hash(d) for d in days)
+    if tx("CommitBatch", [start, hashes]):
+        st["committed_through"] = days[-1]
+        save_state(st)
 
 
 def cmd_reveal(lookback=14):
@@ -80,5 +109,7 @@ if __name__ == "__main__":
         cmd_commit(int(sys.argv[2]) if len(sys.argv) > 2 else 7)
     elif c == "reveal":
         cmd_reveal()
+    elif c == "plan":
+        print(plan_commit(int(sys.argv[2]) if len(sys.argv) > 2 else 7))
     else:
         print(render())

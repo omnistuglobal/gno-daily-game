@@ -1,0 +1,46 @@
+# Gno Tavern keeper: seal the next week of words and reveal finished days, daily, with no human step.
+# Needs two repository secrets: KEEPER_MASTER (hex, same value used locally) and GNOKEY_RECOVER
+# (the keeper key's gnokey recovery phrase). Neither is ever written to the repo; keeper/state.json
+# records how far sealing has got, and the job commits it back.
+name: tavern-keeper
+on:
+  schedule:
+    - cron: "20 0 * * *"   # 00:20 UTC, after the UTC day boundary the realm uses
+  workflow_dispatch:
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Install gnokey
+        run: |
+          go install github.com/gnolang/gno/gno.land/cmd/gnokey@chain/gnoland1 || go install github.com/gnolang/gno/gno.land/cmd/gnokey@master
+          echo "$HOME/go/bin" >> $GITHUB_PATH
+      - name: Restore keeper key
+        env:
+          GNOKEY_RECOVER: ${{ secrets.GNOKEY_RECOVER }}
+          GNOKEY_PASS: ${{ secrets.GNOKEY_PASS }}
+        run: |
+          mkdir -p "$HOME/gnokeys/home"
+          printf '%s\n' "$GNOKEY_PASS" > "$HOME/gnokeys/pass"
+          printf '%s\n%s\n' "$GNOKEY_RECOVER" "$GNOKEY_PASS" | gnokey add --recover --home "$HOME/gnokeys/home" -insecure-password-stdin keeper
+      - name: Seal next week and reveal finished days
+        env:
+          KEEPER_MASTER: ${{ secrets.KEEPER_MASTER }}
+          GNOKEY_KEY: keeper
+          GNOKEY_HOME: ${{ github.workspace }}/../gnokeys/home
+        run: |
+          export GNOKEY_HOME="$HOME/gnokeys/home" GNOKEY_PASS_FILE="$HOME/gnokeys/pass"
+          python3 keeper/keeper.py commit 7
+          python3 keeper/keeper.py reveal
+      - name: Persist sealing state
+        run: |
+          if ! git diff --quiet keeper/state.json 2>/dev/null; then
+            git config user.name tavern-keeper && git config user.email keeper@users.noreply.github.com
+            git add keeper/state.json && git commit -m "keeper: sealing state" && git push
+          fi
