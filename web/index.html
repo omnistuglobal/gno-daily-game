@@ -1,0 +1,71 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Gno Tavern</title>
+<meta name=viewport content="width=device-width,initial-scale=1"><style>
+:root{--bg:#0b0d12;--card:#141821;--line:#232a37;--fg:#e8ebf2;--dim:#93a0b4;--acc:#7cb0ff;--ok:#46c46b;--gold:#f2c14e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#16223a 0%,var(--bg) 55%);color:var(--fg);font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{max-width:1080px;margin:0 auto;padding:2.2rem 1.2rem 0}
+h1{font-size:2rem;margin:0 0 .3rem;letter-spacing:-.02em}
+.sub{color:var(--dim);font-size:.95rem}
+.pill{display:inline-block;font-size:.75rem;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--line);color:var(--dim);margin-right:.4rem}
+.pill b{color:var(--ok)}
+nav{max-width:1080px;margin:1.4rem auto 0;padding:0 1.2rem;display:flex;gap:.5rem;flex-wrap:wrap}
+nav button{background:var(--card);border:1px solid var(--line);color:var(--dim);padding:.5rem 1rem;border-radius:10px;font:inherit;font-size:.9rem;cursor:pointer}
+nav button.on{color:var(--fg);border-color:#3b6fb8;box-shadow:0 0 0 1px #2c5a99 inset}
+main{max-width:1080px;margin:0 auto;padding:1.2rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+.card .k{color:var(--dim);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.card .v{font-size:1.5rem;font-weight:600;margin-top:.2rem}
+.hash{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;color:var(--acc);word-break:break-all}
+section{display:none}section.on{display:block}
+h2{font-size:1.35rem;margin:1.6rem 0 .4rem}h3{font-size:1rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin:1.4rem 0 .4rem}
+p{margin:.35rem 0}ul{margin:.3rem 0 .6rem;padding-left:1.2rem}li{margin:.15rem 0}
+code{background:#1c2331;padding:.1rem .35rem;border-radius:5px;font-size:.85em}
+.lnk{color:var(--acc)}
+footer{max-width:1080px;margin:2rem auto 3rem;padding:0 1.2rem;color:var(--dim);font-size:.85rem}
+a{color:var(--acc)}
+</style>
+<header>
+<h1>Gno Tavern</h1>
+<div class=sub>A daily word game on Gno.land where the answer is sealed before anyone plays, plus dice duels nobody can steer.</div>
+<div style="margin-top:.8rem"><span class=pill>live realm <b>Onyx testnet</b></span><span class=pill>snapshot 2026-12-10 02:37 UTC</span><span class=pill>chain onyx-1</span></div>
+</header>
+<nav><button data-t="word" class=on>Today</button><button data-t="season">Season</button><button data-t="stats">Stats</button><button data-t="duels">Duels</button></nav>
+<main><section id="word" class=on><div class=grid><div class=card><div class=k>today</div><div class=v>day 20797</div></div><div class=card><div class=k>season</div><div class=v>2971</div></div><div class=card><div class=k>sealed answer</div><div class="v hash">d30e63884bed&hellip;</div></div></div><div class=card><div class=k>the hash on chain</div><div class=hash>d30e63884bed1b54f325d09b912233b4f65d712480045a33d177d1c0002ed839</div><p style="color:var(--dim);font-size:.9rem;margin-top:.6rem">The answer itself is not on chain until the day ends. Anyone can then reveal it: the realm recomputes sha256(word:salt) and rejects a wrong reveal.</p></div><h3>Top of the season</h3>
+
+<p>1. <span class="lnk">g18dh7..uu33</span> 3 pts</p>
+
+<h3>Recent answers</h3>
+</section><section id="season">
+<h2>Season 2971</h2>
+
+<p>Days 20797 to 20803. Word solve: 6 points for one guess down to 1 for six. Duel win 3, draw 1.</p>
+
+<p>1. <span class="lnk">g18dh7..uu33</span> 3 pts</p>
+
+<h3>Previous season</h3>
+</section><section id="stats">
+<h2>Tavern stats</h2>
+
+
+
+
+
+
+
+
+
+<div class=card><div class=k>solves by number of guesses</div><div style="display:flex;align-items:center;gap:.6rem;margin:.35rem 0"><span style="width:5.2rem;white-space:nowrap;color:var(--dim);font-size:.85rem">1 guess</span><span style="height:14px;border-radius:7px;background:linear-gradient(90deg,#3b6fb8,#7cb0ff);width:4px"></span><span style="color:var(--dim);font-size:.85rem">0</span></div><div style="display:flex;align-items:center;gap:.6rem;margin:.35rem 0"><span style="width:5.2rem;white-space:nowrap;color:var(--dim);font-size:.85rem">2 guesses</span><span style="height:14px;border-radius:7px;background:linear-gradient(90deg,#3b6fb8,#7cb0ff);width:4px"></span><span style="color:var(--dim);font-size:.85rem">0</span></div><div style="display:flex;align-items:center;gap:.6rem;margin:.35rem 0"><span style="width:5.2rem;white-space:nowrap;color:var(--dim);font-size:.85rem">3 guesses</span><span style="height:14px;border-radius:7px;background:linear-gradient(90deg,#3b6fb8,#7cb0ff);width:4px"></span><span style="color:var(--dim);font-size:.85rem">0</span></div><div style="display:flex;align-items:center;gap:.6rem;margin:.35rem 0"><span style="width:5.2rem;white-space:nowrap;color:var(--dim);font-size:.85rem">4 guesses</span><span style="height:14px;border-radius:7px;background:linear-gradient(90deg,#3b6fb8,#7cb0ff);width:4px"></span><span style="color:var(--dim);font-size:.85rem">0</span></div><div style="display:flex;align-items:center;gap:.6rem;margin:.35rem 0"><span style="width:5.2rem;white-space:nowrap;color:var(--dim);font-size:.85rem">5 guesses</span><span style="height:14px;border-radius:7px;background:linear-gradient(90deg,#3b6fb8,#7cb0ff);width:4px"></span><span style="color:var(--dim);font-size:.85rem">0</span></div><div style="display:flex;align-items:center;gap:.6rem;margin:.35rem 0"><span style="width:5.2rem;white-space:nowrap;color:var(--dim);font-size:.85rem">6 guesses</span><span style="height:14px;border-radius:7px;background:linear-gradient(90deg,#3b6fb8,#7cb0ff);width:4px"></span><span style="color:var(--dim);font-size:.85rem">0</span></div></div></section><section id="duels">
+<h2>Dice Duels</h2>
+
+<p>Commit <code>sha256(secret)</code>, reveal later. Dice = sha256(secretA:secretB:id). Nobody can steer the roll.</p>
+
+<ul><li>#0 g18dh7..uu33 vs g1w2n4..v5gq rolls 5-1 winner g18dh7..uu33</li></ul></section></main>
+<footer>Read from the realm <span class=hash>gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern</span> over the public RPC. This page is a static snapshot: re-run
+<code>python3 web/build.py</code> to refresh it. Source: <a href="https://github.com/omnistuglobal/gno-daily-game">github.com/omnistuglobal/gno-daily-game</a> (Apache-2.0).</footer>
+<script>
+const b=document.querySelectorAll('nav button'),s=document.querySelectorAll('section');
+function open(t){b.forEach(y=>y.classList.toggle('on',y.dataset.t===t));s.forEach(y=>y.classList.toggle('on',y.id===t));}
+const p=new URLSearchParams(location.search).get('t')||location.hash.slice(1);
+if(p)open(p);window.scrollTo(0,0);
+b.forEach(x=>x.onclick=()=>open(x.dataset.t));
+</script></html>
