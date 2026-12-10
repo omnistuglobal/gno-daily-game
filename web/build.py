@@ -57,21 +57,28 @@ PLAY_HTML = """
 <div class=grid>
   <div class=card style="grid-column:1/-1">
     <div class=k>play today's word</div>
-    <div id=wallet class=sub style="margin:.4rem 0 .8rem">Checking for the Adena wallet...</div>
-    <div id=playbox style="display:none">
-      <input id=guess maxlength=5 placeholder="crane" autocomplete=off spellcheck=false
-             style="background:#0f131b;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.6rem .8rem;font:inherit;text-transform:lowercase;width:9rem">
-      <button id=send style="background:#2c5a99;border:0;color:#fff;border-radius:10px;padding:.62rem 1.1rem;font:inherit;cursor:pointer">Send guess</button>
-      <span id=msg class=sub style="margin-left:.6rem"></span>
-    </div>
-    <div id=noadena style="display:none">
-      <p style="color:var(--fg)">This page can send a guess only through the <b>Adena</b> wallet extension, and it is not installed in this browser.
-      Two ways to play today's word:</p>
-      <p>1. Open the realm in gnoweb: <a id=gnoweb href="#">realm on gnoweb</a></p>
-      <p>2. Or run this from a machine with <code>gnokey</code>:</p>
-      <pre id=cmd style="background:#0f131b;border:1px solid var(--line);border-radius:10px;padding:.8rem;overflow:auto;font-size:.8rem;white-space:pre-wrap">__CMD__</pre>
-      <button id=copy style="background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.5rem .9rem;font:inherit;cursor:pointer">Copy command</button>
-      <span id=copyok class=sub style="margin-left:.6rem"></span>
+    <p class=sub style="margin:.35rem 0 .9rem">Three ways in. All three end in the same on-chain <code>Guess</code> call.</p>
+    <div style="display:grid;gap:1rem">
+      <div>
+        <div><b>1. From this page</b> <span class=sub>- with the Adena wallet extension</span></div>
+        <div id=wallet class=sub style="margin:.35rem 0 .45rem">Checking for the Adena wallet...</div>
+        <div id=playbox style="display:none">
+          <input id=guess maxlength=5 placeholder="crane" autocomplete=off spellcheck=false
+                 style="background:#0f131b;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.6rem .8rem;font:inherit;text-transform:lowercase;width:9rem">
+          <button id=send style="background:#2c5a99;border:0;color:#fff;border-radius:10px;padding:.62rem 1.1rem;font:inherit;cursor:pointer">Send guess</button>
+          <span id=msg class=sub style="margin-left:.6rem"></span>
+        </div>
+      </div>
+      <div>
+        <div><b>2. In gnoweb</b> <span class=sub>- no install, and it works on a phone; the realm page shows the sealed hash and the standings</span></div>
+        <div style="margin-top:.45rem"><a id=gnoweb href="#" style="display:inline-block;background:#2c5a99;color:#fff;text-decoration:none;border-radius:10px;padding:.55rem 1rem">Open the realm on gnoweb</a></div>
+      </div>
+      <div>
+        <div><b>3. From a terminal</b> <span class=sub>- paste your key name and run it</span></div>
+        <pre id=cmd style="background:#0f131b;border:1px solid var(--line);border-radius:10px;padding:.8rem;overflow:auto;font-size:.8rem;white-space:pre-wrap;margin:.45rem 0">__CMD__</pre>
+        <button id=copy style="background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.5rem .9rem;font:inherit;cursor:pointer">Copy command</button>
+        <span id=copyok class=sub style="margin-left:.6rem"></span>
+      </div>
     </div>
     <div id=result style="margin-top:.8rem"></div>
   </div>
@@ -138,7 +145,7 @@ window.addEventListener('load', () => {
   $('cmd').textContent = __CMD_JSON__;
   $('gnoweb').href = __GNOWEB__;
   if (window.adena) { $('wallet').textContent = 'Adena found (v' + (window.adena.version || '?') + '). Connecting...'; connect(); }
-  else { $('wallet').style.display = 'none'; $('noadena').style.display = 'block'; }
+  else { $('wallet').textContent = 'Adena is not installed in this browser, so use 2 or 3 below. Nothing here is faked: in-page signing needs the extension.'; }
   $('send').onclick = send;
   $('copy').onclick = async () => {
     try { await navigator.clipboard.writeText($('cmd').textContent); $('copyok').textContent = 'Copied.'; }
