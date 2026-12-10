@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the self-contained Tavern front end: queries the live realm over the public RPC and inlines the answers.
-No dependencies, no build toolchain: python3 web/build.py writes web/index.html, which works from a file:// path
+No dependencies, no build toolchain: python3 web/build.py writes docs/index.html, which works from a file:// path
 or GitHub Pages. Re-run it to refresh the snapshot; the page says when the data was fetched.
 """
 import base64, json, sys, urllib.request, datetime, html, os, re
@@ -148,8 +148,10 @@ def main():
     out = (HTML.replace("__CSS__", CSS).replace("__NAV__", nav).replace("__BODY__", body)
            .replace("__WHEN__", datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"))
            .replace("__CHAIN__", "onyx-1").replace("__REALM__", REALM))
-    open(os.path.join(os.path.dirname(__file__), "index.html"), "w").write(out)
-    print("wrote web/index.html", len(out), "bytes; sealed:", sealed[:16], "day:", day.group(0) if day else None)
+    out_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "index.html")
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    open(out_path, "w").write(out)
+    print("wrote docs/index.html", len(out), "bytes; sealed:", sealed[:16], "day:", day.group(0) if day else None)
 
 
 if __name__ == "__main__":
