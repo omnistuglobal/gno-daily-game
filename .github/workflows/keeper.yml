@@ -1,4 +1,4 @@
-# Gno Tavern keeper: seal the next week of words and reveal finished days, daily, with no human step.
+# Sealed Tavern keeper: seal the next week of words and reveal finished days, daily, with no human step.
 # Needs two repository secrets: KEEPER_MASTER (hex, same value used locally) and GNOKEY_RECOVER
 # (the keeper key's gnokey recovery phrase). Neither is ever written to the repo; keeper/state.json
 # records how far sealing has got, and the job commits it back.

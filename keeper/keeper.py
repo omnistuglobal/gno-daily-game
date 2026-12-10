@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keeper automation for the Gno Tavern realm. No daily human step.
+"""Keeper automation for the Sealed Tavern realm. No daily human step.
 
   keeper.py commit N   seal the next N days not yet committed (one CommitBatch tx)
   keeper.py reveal     reveal every finished, committed, unrevealed day (permissionless Reveal)
