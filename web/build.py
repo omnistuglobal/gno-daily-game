@@ -58,6 +58,7 @@ PLAY_HTML = """
   <div class=card style="grid-column:1/-1">
     <div class=k>play today's word</div>
     <p class=sub style="margin:.35rem 0 .9rem">Three ways in. All three end in the same on-chain <code>Guess</code> call.</p>
+    <p class=sub style="margin:0 0 .9rem">The rules of the day: six blind guesses from a 496-word list, and the whole board is scored when the day closes, so scores and solves appear at the reveal rather than after each guess. A solve is rare on purpose; the ladder pays 6 points for a one-guess solve down to 1 for six.</p>
     <div style="display:grid;gap:1rem">
       <div>
         <div><b>1. From this page</b> <span class=sub>- with the Adena wallet extension</span></div>
