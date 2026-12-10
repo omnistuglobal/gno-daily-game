@@ -7,6 +7,10 @@ on:
   schedule:
     - cron: "20 0 * * *"   # 00:20 UTC, after the UTC day boundary the realm uses
   workflow_dispatch:
+    inputs:
+      ahead:
+        description: "Days to seal ahead of today"
+        default: "7"
 jobs:
   keep:
     runs-on: ubuntu-latest
@@ -37,7 +41,7 @@ jobs:
           KEEPER_MASTER: ${{ secrets.KEEPER_MASTER }}
         run: |
           export GNOKEY_KEY=keeper GNOKEY_HOME="$HOME/gnokeys/home" GNOKEY_PASS_FILE="$HOME/gnokeys/pass"
-          python3 keeper/keeper.py commit 7
+          python3 keeper/keeper.py commit "${{ github.event.inputs.ahead || '7' }}"
           python3 keeper/keeper.py reveal
       - name: Persist sealing state
         run: |
