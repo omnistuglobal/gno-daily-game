@@ -68,7 +68,7 @@ def load_state():
     try:
         return json.load(open(STATE))
     except Exception:
-        return {"committed_through": 0}
+        return {"committed_from": 0, "committed_through": 0}
 
 
 def save_state(st):
@@ -92,13 +92,21 @@ def cmd_commit(n):
         return
     hashes = ",".join(commit_hash(d) for d in days)
     if tx("CommitBatch", [start, hashes]):
+        if not st.get("committed_from"):
+            st["committed_from"] = days[0]
         st["committed_through"] = days[-1]
         save_state(st)
 
 
 def cmd_reveal(lookback=14):
+    """Reveal finished days that were actually sealed. Only days at or after committed_from can be revealed."""
     t = today()
-    for day in range(t - lookback, t):
+    first = int(load_state().get("committed_from") or 0)
+    start = max(t - lookback, first or t - 3, 0)
+    if start >= t:
+        print("reveal: nothing sealed yet, skipping")
+        return
+    for day in range(start, t):
         w, s = word_salt(day)
         tx("Reveal", [day, w, s])  # fails harmlessly if not committed or already revealed
 
