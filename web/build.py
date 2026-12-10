@@ -93,7 +93,7 @@ const $ = id => document.getElementById(id);
 function short(a){ return a && a.length > 16 ? a.slice(0,10)+'...'+a.slice(-4) : a; }
 async function connect(){
   try {
-    await window.adena.AddEstablish("Gno Tavern", [CHAIN]);
+    await window.adena.AddEstablish("Sealed Tavern", [CHAIN]);
     const acc = await window.adena.GetAccount();
     const addr = acc && acc.data && acc.data.address;
     if (!addr) throw new Error((acc && acc.message) || "no address returned");
@@ -183,10 +183,10 @@ footer{max-width:1080px;margin:2rem auto 3rem;padding:0 1.2rem;color:var(--dim);
 a{color:var(--acc)}
 """
 
-HTML = """<!doctype html><html lang=en><meta charset=utf-8><title>Gno Tavern</title>
+HTML = """<!doctype html><html lang=en><meta charset=utf-8><title>Sealed Tavern</title>
 <meta name=viewport content="width=device-width,initial-scale=1"><style>__CSS__</style>
 <header>
-<h1>Gno Tavern</h1>
+<h1>Sealed Tavern</h1>
 <div class=sub>A daily word game on Gno.land where the answer is sealed before anyone plays, plus dice duels nobody can steer.</div>
 <div style="margin-top:.8rem"><span class=pill>live realm <b>Onyx testnet</b></span><span class=pill>snapshot __WHEN__</span><span class=pill>chain __CHAIN__</span></div>
 </header>

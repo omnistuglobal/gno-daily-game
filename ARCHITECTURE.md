@@ -1,4 +1,4 @@
-# Architecture: how Gno Tavern is put together
+# Architecture: how Sealed Tavern is put together
 
 Three parts, one source of truth. The realm on chain owns all game state; the keeper only seals and reveals; the
 web page only reads and asks the wallet to sign.

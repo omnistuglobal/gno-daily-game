@@ -1,8 +1,10 @@
-# Gno Daily Tavern Word
+# Sealed Tavern
 
 A daily 5-letter word puzzle that lives fully on-chain on [Gno.land](https://gno.land). Guess, get Wordle-style feedback, build a streak, climb the leaderboard. Built for the Gnome Tavern hackathon.
 
 **Live (Onyx testnet, chain `onyx-1`):** `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/wordle`
+
+The deployed realm's own on-chain heading still reads "Gno Tavern", the old working title: the heading is a string inside the realm code, so changing it means a realm redeploy, and the deployed realm is left as it is. Nothing here is affiliated with, run by, or endorsed by Gno.land; the name follows the hackathon rule against using the "Gno" prefix.
 
 ## How it works
 - `wordle/score.gno`: pure scoring function (G green, Y yellow, . absent), handles repeated letters correctly.
@@ -37,7 +39,7 @@ The answer is not in the source or in state while a day is open. The keeper comm
 Live on Onyx testnet: `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/sealed2` (day 20797 committed, one guess placed; reveal after 05:30 IST on Dec 11).
 Source: `sealed/`. Tests: `cd sealed && gno test .`
 
-## Gno Tavern (`tavern/`): the full game
+## Sealed Tavern (`tavern/`): the full game
 Live: `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern` (Onyx testnet).
 - **Sealed daily word**: `CommitBatch` seals many days ahead; `Guess` stores guesses; **anyone** can `Reveal(day, word, salt)` after the day, the realm checks the hash. Scoring, streaks and stats update at reveal.
 - **Dice Duels**: both players commit `sha256(secret)`, reveal, and the dice come from `sha256(secretA:secretB:id)`. No one can steer the roll. `ClaimTimeout` stops stalling.
