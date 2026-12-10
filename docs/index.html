@@ -27,7 +27,7 @@ a{color:var(--acc)}
 <header>
 <h1>Gno Tavern</h1>
 <div class=sub>A daily word game on Gno.land where the answer is sealed before anyone plays, plus dice duels nobody can steer.</div>
-<div style="margin-top:.8rem"><span class=pill>live realm <b>Onyx testnet</b></span><span class=pill>snapshot 2026-12-10 02:50 UTC</span><span class=pill>chain onyx-1</span></div>
+<div style="margin-top:.8rem"><span class=pill>live realm <b>Onyx testnet</b></span><span class=pill>snapshot 2026-12-10 04:20 UTC</span><span class=pill>chain onyx-1</span></div>
 </header>
 <nav><button data-t="word" class=on>Today</button><button data-t="season">Season</button><button data-t="stats">Stats</button><button data-t="duels">Duels</button></nav>
 <main>
@@ -35,21 +35,28 @@ a{color:var(--acc)}
 <div class=grid>
   <div class=card style="grid-column:1/-1">
     <div class=k>play today's word</div>
-    <div id=wallet class=sub style="margin:.4rem 0 .8rem">Checking for the Adena wallet...</div>
-    <div id=playbox style="display:none">
-      <input id=guess maxlength=5 placeholder="crane" autocomplete=off spellcheck=false
-             style="background:#0f131b;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.6rem .8rem;font:inherit;text-transform:lowercase;width:9rem">
-      <button id=send style="background:#2c5a99;border:0;color:#fff;border-radius:10px;padding:.62rem 1.1rem;font:inherit;cursor:pointer">Send guess</button>
-      <span id=msg class=sub style="margin-left:.6rem"></span>
-    </div>
-    <div id=noadena style="display:none">
-      <p style="color:var(--fg)">This page can send a guess only through the <b>Adena</b> wallet extension, and it is not installed in this browser.
-      Two ways to play today's word:</p>
-      <p>1. Open the realm in gnoweb: <a id=gnoweb href="#">realm on gnoweb</a></p>
-      <p>2. Or run this from a machine with <code>gnokey</code>:</p>
-      <pre id=cmd style="background:#0f131b;border:1px solid var(--line);border-radius:10px;padding:.8rem;overflow:auto;font-size:.8rem;white-space:pre-wrap">gnokey maketx call -pkgpath gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern -func Guess -args crane -gas-fee 1000000ugnot -gas-wanted 10000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land -home ~/gnokeys/home -insecure-password-stdin &lt;your-key&gt;</pre>
-      <button id=copy style="background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.5rem .9rem;font:inherit;cursor:pointer">Copy command</button>
-      <span id=copyok class=sub style="margin-left:.6rem"></span>
+    <p class=sub style="margin:.35rem 0 .9rem">Three ways in. All three end in the same on-chain <code>Guess</code> call.</p>
+    <div style="display:grid;gap:1rem">
+      <div>
+        <div><b>1. From this page</b> <span class=sub>- with the Adena wallet extension</span></div>
+        <div id=wallet class=sub style="margin:.35rem 0 .45rem">Checking for the Adena wallet...</div>
+        <div id=playbox style="display:none">
+          <input id=guess maxlength=5 placeholder="crane" autocomplete=off spellcheck=false
+                 style="background:#0f131b;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.6rem .8rem;font:inherit;text-transform:lowercase;width:9rem">
+          <button id=send style="background:#2c5a99;border:0;color:#fff;border-radius:10px;padding:.62rem 1.1rem;font:inherit;cursor:pointer">Send guess</button>
+          <span id=msg class=sub style="margin-left:.6rem"></span>
+        </div>
+      </div>
+      <div>
+        <div><b>2. In gnoweb</b> <span class=sub>- no install, and it works on a phone; the realm page shows the sealed hash and the standings</span></div>
+        <div style="margin-top:.45rem"><a id=gnoweb href="#" style="display:inline-block;background:#2c5a99;color:#fff;text-decoration:none;border-radius:10px;padding:.55rem 1rem">Open the realm on gnoweb</a></div>
+      </div>
+      <div>
+        <div><b>3. From a terminal</b> <span class=sub>- paste your key name and run it</span></div>
+        <pre id=cmd style="background:#0f131b;border:1px solid var(--line);border-radius:10px;padding:.8rem;overflow:auto;font-size:.8rem;white-space:pre-wrap;margin:.45rem 0">gnokey maketx call -pkgpath gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern -func Guess -args crane -gas-fee 1000000ugnot -gas-wanted 10000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land -home ~/gnokeys/home -insecure-password-stdin &lt;your-key&gt;</pre>
+        <button id=copy style="background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:.5rem .9rem;font:inherit;cursor:pointer">Copy command</button>
+        <span id=copyok class=sub style="margin-left:.6rem"></span>
+      </div>
     </div>
     <div id=result style="margin-top:.8rem"></div>
   </div>
@@ -153,7 +160,7 @@ window.addEventListener('load', () => {
   $('cmd').textContent = "gnokey maketx call -pkgpath gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern -func Guess -args crane -gas-fee 1000000ugnot -gas-wanted 10000000 -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land -home ~/gnokeys/home -insecure-password-stdin <your-key>";
   $('gnoweb').href = "https://gnoweb.onyx.testnets.gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern";
   if (window.adena) { $('wallet').textContent = 'Adena found (v' + (window.adena.version || '?') + '). Connecting...'; connect(); }
-  else { $('wallet').style.display = 'none'; $('noadena').style.display = 'block'; }
+  else { $('wallet').textContent = 'Adena is not installed in this browser, so use 2 or 3 below. Nothing here is faked: in-page signing needs the extension.'; }
   $('send').onclick = send;
   $('copy').onclick = async () => {
     try { await navigator.clipboard.writeText($('cmd').textContent); $('copyok').textContent = 'Copied.'; }

@@ -47,6 +47,10 @@ Live: `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern` (Onyx testnet
 - **Tests**: `cd tavern && gno test .` (points, seasons, hashes, dice fairness, duel resolution, standings, streaks, render pages).
 - Verified live: 14 days committed, a guess placed, one full duel (rolls 5-1) resolved on chain.
 
+## Verify it yourself
+- `VERIFY.md` - five commands that check the live realm, one real guess transaction, the tests and the keeper run.
+- `ARCHITECTURE.md` - state model, the commit/guess/reveal sequence, dice fairness, trust boundaries, and which test protects which invariant.
+
 ## Front end (`web/`)
 
 `python3 web/build.py` queries the live realm over the public RPC and writes a single self-contained `docs/index.html`:
