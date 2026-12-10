@@ -46,3 +46,11 @@ Live: `gno.land/r/g18dh79d88dl7cuw3lwsac46fd98rz4dlljruu33/tavern` (Onyx testnet
 - **Keeper automation** (`keeper/keeper.py`): derives each day's word and salt from one secret (HMAC), commits a week or more ahead in one tx, and reveals finished days. No daily human step; it is a cron job.
 - **Tests**: `cd tavern && gno test .` (points, seasons, hashes, dice fairness, duel resolution, standings, streaks, render pages).
 - Verified live: 14 days committed, a guess placed, one full duel (rolls 5-1) resolved on chain.
+
+## Front end (`web/`)
+
+`python3 web/build.py` queries the live realm over the public RPC and writes a single self-contained `web/index.html`:
+today's sealed hash and day, the season ladder, the stats page with a solve histogram, and the duels list. No dependencies,
+no framework, no build step. It is a snapshot, and the page says so with its fetch time; re-run the script to refresh it.
+
+To publish it, point GitHub Pages at `main` and the `/web` folder. It reads the Onyx testnet realm, not mainnet.
