@@ -34,7 +34,9 @@ jobs:
           printf '%s\n' "$GNOKEY_PASS" > "$HOME/gnokeys/pass"
           chmod 600 "$HOME/gnokeys/pass"
           printf '%s\n' "$GNOKEY_ARMOR" > "$RUNNER_TEMP/keeper.armor"
-          printf '%s\n' "$GNOKEY_PASS" | gnokey import -name keeper -armor-path "$RUNNER_TEMP/keeper.armor" -home "$HOME/gnokeys/home" -insecure-password-stdin
+          # import asks three times: decrypt the armor, then set the on-disk passphrase and repeat it
+          { printf '%s\n' "$GNOKEY_PASS"; printf '%s\n' "$GNOKEY_PASS"; printf '%s\n' "$GNOKEY_PASS"; } | \
+            gnokey import -name keeper -armor-path "$RUNNER_TEMP/keeper.armor" -home "$HOME/gnokeys/home" -insecure-password-stdin
           rm -f "$RUNNER_TEMP/keeper.armor"
       - name: Seal next week and reveal finished days
         env:
